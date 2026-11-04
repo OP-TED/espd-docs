@@ -155,7 +155,7 @@ Each element in the tree (a criterion or one of its components) may carry the fo
 |Property |Description
 
 |`tag`
-|Short identifier tag for the element within its criterion (e.g. `C01`, `OT65`, `I68`, `QG1`, `QSG1`, `Q1`, `RG1`, `SBC1`, `L1`).
+|Short identifier tag for the element within its criterion (e.g. `C01`, `C65_OT`, `I68`, `QG1`, `QSG1`, `Q1`, `RG1`, `SBC1`, `L1`).
 
 |`type`
 |The structural type of the element (see <<_element_types,Element types>>).
