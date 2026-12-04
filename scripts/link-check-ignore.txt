@@ -1,0 +1,21 @@
+# Ignore list for check-external-links.js
+#
+# One entry per line. Ignored URLs are NOT requested; they appear in the
+# report with Result "IGNORED" and never count as broken.
+#
+# Entry formats:
+#   hostname            matches the host and all its subdomains, e.g.  iso.org
+#   URL prefix          starts with http:// or https://, e.g.  https://example.org/path/
+#
+# Lines starting with '#' and blank lines are skipped. Add the reason after
+# the entry with ' # reason' so the list stays reviewable.
+#
+# Only list links that are known to work in a browser but fail for scripts.
+# Do not list genuinely dead links; fix those in the .adoc source instead.
+
+# Bot protection (HTTP 403 for non-browser clients)
+iso.org                      # ISO standards pages
+w3schools.com                # W3Schools reference pages
+
+# Content negotiation (HTTP 406 unless an RDF/HTML Accept header is sent)
+http://data.europa.eu/esco/  # ESCO concept URIs used as identifiers

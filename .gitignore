@@ -17,6 +17,8 @@ scripts/*
 !scripts/antora-playbook.yml
 !scripts/run.sh
 !scripts/check-external-links.js
+!scripts/check-internal-links.js
+!scripts/link-check-ignore.txt
 
 .asciidoctor
 .asciidoctorconfig
@@ -29,3 +31,4 @@ modules/supplemental-ui/img/ted-logo.svg
 modules/supplemental-ui/partials/footer-content.hbs
 modules/supplemental-ui/partials/header-content.hbs
 external-links-report.csv
+internal-links-report.csv
