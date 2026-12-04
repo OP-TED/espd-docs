@@ -4,7 +4,10 @@
     "build": "gulp generate",
     "preview": "gulp generate && gulp serve",
     "live-preview": "gulp generate && cross-env LIVERELOAD=true gulp serve",
-    "check-links": "node check-external-links.js"
+    "check-links": "node check-external-links.js",
+    "check-external-links": "node check-external-links.js",
+    "check-internal-links": "node check-internal-links.js",
+    "check-all-links": "node check-internal-links.js && node check-external-links.js"
   },
   "devDependencies": {
     "@antora/asciidoc-loader": "^3.1.1",

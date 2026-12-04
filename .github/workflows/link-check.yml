@@ -1,0 +1,89 @@
+name: Link check
+
+# Internal links (xrefs, images, includes) are checked on every pull request and
+# on manual runs. External links are checked weekly and on manual runs only,
+# because third-party sites are flaky and must not block pull requests.
+# Each job uploads its CSV report as a workflow artifact, so the reports do not
+# have to be committed (see .gitignore).
+
+on:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC, external links only
+  workflow_dispatch:
+    inputs:
+      check:
+        description: 'Which check to run'
+        type: choice
+        options: [both, internal, external]
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  internal:
+    name: Internal links (Antora build)
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.check != 'external')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Antora reads content from git via 'branches: HEAD', which needs a named
+      # branch. Pull request checkouts are detached, so create a local one.
+      - name: Check out a named branch
+        run: git checkout -B link-check
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install Antora
+        working-directory: scripts
+        run: npm install --no-package-lock --ignore-scripts
+
+      - name: Check internal links
+        working-directory: scripts
+        run: node check-internal-links.js --fail-on-broken
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: internal-links-report
+          path: internal-links-report.csv
+          if-no-files-found: ignore
+          retention-days: 30
+
+  external:
+    name: External links (reachability)
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.check != 'internal')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      # No npm install needed: the checker only uses Node built-ins.
+      - name: Check external links
+        working-directory: scripts
+        run: node check-external-links.js --fail-on-broken
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-links-report
+          path: external-links-report.csv
+          if-no-files-found: ignore
+          retention-days: 90
