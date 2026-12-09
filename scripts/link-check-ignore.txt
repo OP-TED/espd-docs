@@ -19,3 +19,7 @@ w3schools.com                # W3Schools reference pages
 
 # Content negotiation (HTTP 406 unless an RDF/HTML Accept header is sent)
 http://data.europa.eu/esco/  # ESCO concept URIs used as identifiers
+
+# Sample data inside XML code examples (not hyperlinks a reader follows)
+minhafp.gob.es               # Spanish ministry URLs in the request/response XML samples
+http://ted.europa.eu/udl?uri%3DTED:NOTICE:293520-   # sample URI wrapped over two lines in code-lists.adoc
