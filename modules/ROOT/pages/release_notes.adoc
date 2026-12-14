@@ -14,18 +14,20 @@ The data model is migrated from Excel to JSON, allowing seamless integration of 
 
 Main new features:
 
-* Enterprise Architect (EA) model centered redesign
-* Replaced Criterion code list with Exclusion Ground and Selection Criterion code lists
+* Enterprise Architect (EA) model centred redesign: the criteria and code lists are generated from the EA conceptual model
+* Data model migrated from Excel to JSON (`criterion/espd-edm.json`)
+* Criterion code list replaced by the Exclusion Ground and Selection Criterion code lists
 * Harmonisation with eCertis UUIDs
-* GitHub restructuring
+* `codelists/codelists.json`: a machine-readable index of all code lists, with their versions and sources
+* Upgrade to UBL 2.4 distribution files in `schemas/`
+* Schematron and XSL validation files in `validation/`
+* Enhanced models for the Demo site
 
 === GitHub issues
 * **GitHub issue https://github.com/OP-TED/ESPD-EDM/issues/356[#356] - Inconsistency between eCertis and ESPD** (reopened)
 * **GitHub issue https://github.com/OP-TED/ESPD-EDM/issues/386[#386] - Can the evidence group or subgroup be dropped to follow the ESPD regulation?**
 * **GitHub issue https://github.com/OP-TED/ESPD-EDM/issues/413[#413] - Investigate the official list and certificate in the ESPD-EDM OTHER-EO-PQS sheet**
-* **GitHub issue https://github.com/OP-TED/ESPD-EDM/issues/422[#422] - Purely national Exclusion Ground - dynamic structure**
 * **GitHub issue https://github.com/OP-TED/ESPD-EDM/issues/423[#423] - Mapping the SubContractor to the Tenderer**
-* **GitHub issue https://github.com/OP-TED/ESPD-EDM/issues/424[#424] - Where could we find translations for SUBCRITERIONs descriptions**
 
 
 === ESPD-EDM Criterion files - Data Structure 
@@ -34,14 +36,12 @@ Main new features:
 * eCertis UUIDs harmonisation with ESPD-EDM
 * Update to new version of Exclusion Ground (EG) and Selection Criterion (SC) code lists
 * Uniformity of descriptions for QUESTION objects
-* Fix missing SUBCRITERION block (EG C24 and SC C34)
-* Fix missing REQUIREMENT_GROUP block (SC C51, C52 and C53)
-* Deprecated SC "authorisation" (C27) and "membership" (C28)
-* Added EG "exg-mis-unrel-sec" (C67) and SC "slc-suit-auth-mbrshp" (C66)
+* Merge SC "authorisation" (C27) and "membership" (C28) into "slc-suit-auth-mbrshp" (C66)
+* Added EG "exg-mis-unrel-sec" (C67)
 
 === UBL 2.4
 
-* UBL 2.4 distribution files updated. The folder ubl-2.4 contains the official distribution files from OASIS - UBL Project
+* UBL 2.4 distribution files updated. The folder schemas contains the official distribution files from OASIS - UBL Project
 
 
 === Code lists
@@ -62,15 +62,11 @@ The full documentation for v5.0.0 can be found on the https://docs.ted.europa.eu
 * Replaced diagram images with code-generated diagrams and updated their content
 * Updated technical section
 * Updated business section
+* The business rules page is generated automatically from the Schematron rules, so it always matches the rules used for validation
 
-**Release Notes** 
+=== Demo site
 
-Release Notes have been updated for the online documentation. 
-
-**Readme file** 
-
-The Readme file for v5.0.0 has been updated as well. 
-
+The xref:demo.adoc[ESPD Demo Site] has been added. It is a user interface (UI) to create, import and export ESPD Requests and ESPD Responses in version 5.0.0. The UI is generated from the ESPD-EDM models, so users can see how the models work in practice.
 
 
 include::partial$feedback.adoc[]

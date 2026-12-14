@@ -479,17 +479,20 @@ Additionally the buyer  can specify REQUIREMENT(s) specific to the procurement p
 Thus, for this criterion the buyer  will be able to:
 
 [arabic]
-. Either add multiple requirements. For each requirement, the Buyer will need to provide the description of the requirement, the minimum amount and currency and the start and end date; *or* it will need to provide the minimum rating and the rating schema.
-. In the ESPDResponse, the EO will be required to provide, for each requirement, the amount and currency.
+. Add one or more requirements. For each requirement, the buyer first selects the type of requirement (*Economic or Financial*, *Rating* or *Descriptive*) and then provides the data for that type:
+* *Economic or Financial*: the description of the requirement, the minimum amount and currency, and the start and end date;
+* *Rating*: the rating scheme and the minimum rating;
+* *Descriptive*: a free-text description of the requirement.
+. In the ESPDResponse, the EO will be required to provide, for each requirement, the answer that matches its type: an amount and currency, a rating, or a descriptive text.
 . When the procedure includes more than one Lot: The buyer  can specify the Lots the criteria applies to.
 
-Notice that in the mock-up below the first requirement is about an *economic of financial requirement* whilst the second requirement is about a *rating requirement*. See data structure and XML example for more details on this distiction.
+The mock-up below shows the three alternative layouts of this one criterion (options A, B and C). Only one of them is displayed at a time, depending on the type of requirement selected by the buyer. See data structure and XML example for more details on this distinction.
 
 === Mock-up - economic operator perspective
 
-The economic operator, in its view, sees all the requirements defined by the buyer  and responds to this requirements with an amount and currency. See XML example below to identify where these data are placed in the XML instance.
+The economic operator, in its view, sees all the requirements defined by the buyer  and responds to each of them according to its type: with an amount and currency, a rating, or a descriptive text. See XML example below to identify where these data are placed in the XML instance.
 
-image:Other_economic_financial_requirements_EO mock-up.jpg['Other economic or financial requirements' EO mock-up,width=587,height=278]
+image:Other_economic_financial_requirements_EO mock-up.jpg['Other economic or financial requirements' EO mock-up,width=587,height=517]
 
 _Figure 27. 'Other economic or financial requirements' EO mock-up_
 
@@ -504,9 +507,10 @@ Notice the following aspects from the 'other economic or financial requirements'
 . It specifies the Legislation component for the EU parent criterion. So far so good, no differences until now;
 . There's a group of REQUIREMENT(s) and QUESTION(s).
 . The group of REQUIREMENT(s) defines a caption that is kep empty (no name, no description, no value. You will have noticed this also in other criteria. The reason for having this dummy CAPTION is that the UBL-2.4 model requires always at least one cac:TenderingCriterionProperty element instance inside a group or sub-group of properties;
-. The most important part comes now: You have a kind of choice here: one of the two subgroups the data will be shown (or not) depending on the answer of the *buyer * to the REQUIREMENT: *Select the type of requirement*. If the CA's answer was *economic or financial requirement* the application takes it as a *true*; otherwise it is considered *false*:
-* On *true* (see the group code on the right side of the data structure) three REQUIREMENT(s) will be shown to the *economic operator*: description, minimum amount and period. For this REQUIREMENT the economic operator will see all these requirements and will have to provide an amount.
-* On *false* (see the group code on the right side of the data structure) three REQUIREMENT(s) will be shown to the *economic operator*: minimum rating and rating scheme. For this REQUIREMENT the economic operator will see all these requirements and will have to provide a rating.
+. The most important part comes now: You have a kind of choice here: one of the three subgroups will be shown (or not) depending on the answer of the *buyer* to the REQUIREMENT: *Select the type of requirement (Economic or Financial; Rating; Descriptive)*:
+* *Economic or Financial*: three REQUIREMENT(s) will be shown to the *economic operator*: description, minimum amount and period. The economic operator will see all these requirements and will have to provide an amount.
+* *Rating*: two REQUIREMENT(s) will be shown to the *economic operator*: rating scheme and minimum rating. The economic operator will see all these requirements and will have to provide a rating.
+* *Descriptive*: one REQUIREMENT will be shown to the *economic operator*: the descriptive requirement. The economic operator will have to provide a descriptive answer.
 
 ////
 image:Other_economic_financial_requirements_criterion_data_structur.jpg['Other economic or financial requirements' criterion data structure,width=566,height=337]
