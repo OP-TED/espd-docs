@@ -7,9 +7,10 @@
  * Scans the AsciiDoc sources (the source of truth) for external http(s) URLs,
  * deduplicates them, checks each one's reachability, and writes a CSV report.
  *
- * It does NOT read external-urls.csv or broken-links-report.csv; those are
- * treated as untrusted artefacts. URLs are extracted straight from the .adoc
- * content so the report always reflects what is actually published.
+ * URLs are extracted straight from the .adoc content so the report always
+ * reflects what is actually published. Known false positives (bot-protected
+ * sites etc.) can be listed in link-check-ignore.txt; see that file for the
+ * entry format.
  *
  * Proxy support: honours http_proxy/https_proxy (and upper-case variants) plus
  * no_proxy for host bypass. This is implemented with Node's http/https modules
@@ -23,6 +24,7 @@
  *   --out <path>          Output CSV path (default: ../external-links-report.csv relative to this script)
  *   --concurrency <n>     Number of parallel requests (default: 8)
  *   --timeout <ms>        Per-request timeout in milliseconds (default: 15000)
+ *   --ignore-file <path>  Ignore list (default: link-check-ignore.txt next to this script)
  *   --fail-on-broken      Exit with code 1 if any broken link is found
  *   --help                Show this help text
  */
@@ -42,6 +44,7 @@ function parseArgs(argv) {
     out: path.resolve(scriptDir, '..', 'external-links-report.csv'),
     concurrency: 8,
     timeout: 15000,
+    ignoreFile: path.resolve(scriptDir, 'link-check-ignore.txt'),
     failOnBroken: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -58,6 +61,9 @@ function parseArgs(argv) {
         break;
       case '--timeout':
         opts.timeout = Math.max(1000, parseInt(argv[++i], 10) || 15000);
+        break;
+      case '--ignore-file':
+        opts.ignoreFile = path.resolve(argv[++i]);
         break;
       case '--fail-on-broken':
         opts.failOnBroken = true;
@@ -84,6 +90,7 @@ Options:
   --out <path>          Output CSV path (default: ../external-links-report.csv)
   --concurrency <n>     Number of parallel requests (default: 8)
   --timeout <ms>        Per-request timeout in ms (default: 15000)
+  --ignore-file <path>  Ignore list (default: link-check-ignore.txt next to this script)
   --fail-on-broken      Exit with code 1 if any broken link is found
   --help                Show this help text
 
@@ -238,6 +245,40 @@ function isGeneratedAsset(url) {
   } catch (err) {
     return false;
   }
+}
+
+/**
+ * Load the ignore list. Each entry is either a hostname (matches the host and
+ * its subdomains) or a URL prefix (starts with http:// or https://).
+ */
+function loadIgnoreRules(file) {
+  let content;
+  try {
+    content = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    if (err.code !== 'ENOENT') console.error(`Cannot read ignore file ${file}: ${err.message}`);
+    return [];
+  }
+  const rules = [];
+  for (const raw of content.split(/\r?\n/)) {
+    const entry = raw.replace(/\s#.*$/, '').trim();
+    if (!entry || entry.startsWith('#')) continue;
+    rules.push(/^https?:\/\//i.test(entry) ? { prefix: entry } : { host: entry.toLowerCase().replace(/^\./, '') });
+  }
+  return rules;
+}
+
+/** True if the URL matches an entry of the ignore list. */
+function isIgnored(url, rules) {
+  let host;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch (err) {
+    return false;
+  }
+  return rules.some((r) =>
+    r.prefix ? url.startsWith(r.prefix) : host === r.host || host.endsWith('.' + r.host)
+  );
 }
 
 /** Trim trailing punctuation that is usually not part of the URL. */
@@ -451,7 +492,7 @@ function writeReport(outPath, rows) {
       [
         row.url,
         row.status,
-        row.ok ? 'OK' : 'BROKEN',
+        row.ignored ? 'IGNORED' : row.ok ? 'OK' : 'BROKEN',
         row.reason,
         row.occurrences,
         row.locations,
@@ -494,41 +535,39 @@ async function main() {
   console.error(`Found ${files.length} .adoc file(s).`);
 
   const urlToLocations = extractUrls(files, opts.docsDir);
-  const urls = [...urlToLocations.keys()].sort();
-  console.error(`Found ${urls.length} unique external URL(s). Checking...`);
+  const allUrls = [...urlToLocations.keys()].sort();
+  const ignoreRules = loadIgnoreRules(opts.ignoreFile);
+  const ignoredUrls = allUrls.filter((u) => isIgnored(u, ignoreRules));
+  const urls = allUrls.filter((u) => !ignoredUrls.includes(u));
+  console.error(
+    `Found ${allUrls.length} unique external URL(s); ${ignoredUrls.length} ignored via ` +
+      `${path.basename(opts.ignoreFile)}. Checking ${urls.length}...`
+  );
 
-  if (urls.length === 0) {
-    writeReport(opts.out, []);
-    console.error(`No external URLs found. Empty report written to ${opts.out}`);
-    return 0;
-  }
+  const results = urls.length > 0 ? await runChecks(urls, opts.concurrency, opts.timeout) : new Map();
 
-  const results = await runChecks(urls, opts.concurrency, opts.timeout);
-
-  const rows = urls.map((url) => {
-    const r = results.get(url);
+  const rows = allUrls.map((url) => {
     const locations = [...urlToLocations.get(url)].sort();
-    return {
-      url,
-      status: r.status,
-      ok: r.ok,
-      reason: r.reason,
-      occurrences: locations.length,
-      locations: locations.join(' | '),
-    };
+    const base = { url, occurrences: locations.length, locations: locations.join(' | ') };
+    if (ignoredUrls.includes(url)) {
+      return { ...base, status: '', ok: true, ignored: true, reason: 'Ignored (link-check-ignore.txt)' };
+    }
+    const r = results.get(url);
+    return { ...base, status: r.status, ok: r.ok, ignored: false, reason: r.reason };
   });
 
-  // Broken links first, then alphabetical.
-  rows.sort((a, b) => {
-    if (a.ok !== b.ok) return a.ok ? 1 : -1;
-    return a.url.localeCompare(b.url);
-  });
+  // Broken links first, then OK, then ignored; alphabetical within each group.
+  const rank = (r) => (!r.ok ? 0 : r.ignored ? 2 : 1);
+  rows.sort((a, b) => rank(a) - rank(b) || a.url.localeCompare(b.url));
 
   writeReport(opts.out, rows);
 
   const broken = rows.filter((r) => !r.ok);
   console.error('');
-  console.error(`Checked ${rows.length} URL(s): ${rows.length - broken.length} OK, ${broken.length} broken.`);
+  console.error(
+    `Checked ${urls.length} URL(s): ${urls.length - broken.length} OK, ${broken.length} broken, ` +
+      `${ignoredUrls.length} ignored.`
+  );
   console.error(`Report written to ${opts.out}`);
   if (broken.length > 0) {
     console.error('Broken links:');
