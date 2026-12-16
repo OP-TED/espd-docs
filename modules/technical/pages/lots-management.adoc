@@ -48,9 +48,9 @@ The ESPD Request includes selection criteria with a reference to the lots they a
 
 == Lot Identifiers
 
-To keep the ESPD aligned with the notice it belongs to, this version of the ESPD recommends the eForms lot identifier format instead of defining its own. The same identifiers used in the eForms Contract Notice should be reused, unchanged, in the ESPD Request and ESPD Response. This guarantees that a selection criterion associated with `LOT-0002` in the ESPD refers to exactly the same lot as `LOT-0002` in the notice.
+The ESPD does not define how lots are named. The identifier of a lot in an ESPD is the identifier used for that lot in the procurement documents of the procedure, for example the contract notice or the tender documents. The same identifier is used in the ESPD Request and the ESPD Response, so that a selection criterion associated with a lot refers to exactly the same lot as the procurement documents.
 
-The format is a recommendation. The ESPD does not validate it, and a buyer who uses a different numbering scheme can use its own identifiers. Every ESPD Request and ESPD Response contains at least one lot.
+The ESPD does not validate the format of the identifier. For procedures published as eForms notices, the lot identifiers follow the eForms format described below. National procedures can use different identifiers, as defined in their own procurement documents. Every ESPD Request and ESPD Response contains at least one lot.
 
 The eForms identifiers follow a fixed prefix + zero-padded sequence number pattern:
 
@@ -73,7 +73,9 @@ The eForms identifiers follow a fixed prefix + zero-padded sequence number patte
 
 The four-digit sequence is zero-padded (`0001`, not `1`) and numbering starts at `0001` for lots and groups. A procedure that is not divided into lots is still treated as having exactly one "technical" lot, whose identifier is `LOT-0000`.
 
-These identifiers are the values carried by `cac:ProcurementProjectLotReference/cbc:ID` in both ESPD documents. When the identifiers follow the eForms format, the authoritative rules for allowed values live in the eForms specification; the ESPD reuses them unchanged. An ESPD Response created without an ESPD Request uses `LOT-0000`, unless the economic operator knows the lot identifier of the procedure.
+The lot identifiers are the values carried by `cac:ProcurementProjectLotReference/cbc:ID` in both ESPD documents. When the procurement documents use eForms identifiers, the authoritative rules for allowed values live in the eForms specification; the ESPD reuses them unchanged.
+
+A buyer is not obliged to provide an ESPD Request. An economic operator that prepares an ESPD Response without a Request takes the lot identifier from the procurement documents, for example the lot identifier shown in the contract notice. In an eForms notice, a procedure that is not divided into lots carries the identifier `LOT-0000` for its single technical lot, and that identifier is used. If the procurement documents of a procedure give no lot identifier at all, `LOT-0000` can be used for the whole procedure.
 
 NOTE: In line with the ESPD-EDM's alignment with eForms, the lot, group-of-lots and `LOT-0000` identifier rules follow the eForms specification. See the eForms documentation on https://docs.ted.europa.eu/eforms/latest/schema/procedure-lot-part-information.html[Procedure, Group of Lots, Lot & Part related information^] for the authoritative rules (including the use of `LOT-0000` for a procedure without lots).
 
@@ -105,8 +107,8 @@ On the Economic Operator's side:
 |Only criteria for the targeted lot must be answered
 
 |Lot identifier format
-|Free text; eForms format recommended: `LOT-0001`, `GLO-0001`, `LOT-0000` (no lots)
-|Same identifiers as in the Request
+|Taken from the procurement documents (eForms format: `LOT-0001`, `GLO-0001`, `LOT-0000` for no lots)
+|Same identifiers as in the procurement documents and the Request
 
 |===
 

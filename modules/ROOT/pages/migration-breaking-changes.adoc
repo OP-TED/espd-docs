@@ -62,9 +62,6 @@ This page provides guidance for migrating ESPD Service implementations from ESPD
 |*JSON criterion data model*
 |Services must consume `espd-edm.json` instead of the Excel file. The JSON provides a hierarchical part/section/criteria/components tree. See xref:technical:criterion-data-model-json.adoc[Criterion Data Model (JSON)].
 
-|*eForms lot identifiers*
-|Lot identifiers now follow the eForms pattern: `LOT-0001`, `LOT-0002`, `GLO-0001`, with `LOT-0000` for a procedure without lots. Services generating lot references should use this format. The format is not validated, so buyers can use their own identifiers. Every ESPD contains at least one lot.
-
 |*Code list metadata (codelists.json)*
 |A new `codelists.json` file provides machine-readable metadata for all code lists (identifiers, versions, agencies). Services managing code lists dynamically should consume this file.
 
@@ -108,7 +105,6 @@ Use this checklist to verify your migration is complete:
 * [ ] All `listVersionID` attributes updated to `"5.0.0"` for ESPD-managed code lists
 * [ ] Criterion data sourced from `espd-edm.json` (not Excel)
 * [ ] Code list references split: `ExclusionGround` + `SelectionCriterion` (not single `Criterion` list)
-* [ ] Lot identifiers follow the eForms format (`LOT-0001`, or `LOT-0000` without lots); other formats are allowed
 * [ ] Criterion UUIDs verified against eCertis (check C27, C28 -> C66 migration)
 * [ ] Schematron validation passes against v5.0.0 XSL rules
 * [ ] ESPD Request and Response validated on https://www.itb.ec.europa.eu/espd/upload[Interoperability Testbed]
