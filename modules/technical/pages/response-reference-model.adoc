@@ -282,7 +282,7 @@ Moreover, each EO should submit an ESPD Response per lot or group of Lots which 
 _Table 30. Information requirement about the identifiers of the economic operators_
 [cols="1,4",options="header"]
 |===
-|*REQUIREMENT* |For the identification of the economic operators the UBL-2.4 element cac:PartyIdentification/cbc:ID must be used. The following two attributes of the cbc:ID element (CCT IdentifierType element) must be used: (1) @schemeID, a code from the Code List link:{url-tree}/codelists/EOIDType.gc[EOIDType] must be used; (2) @schemeAgencyID, the default value "OP" must be used; (3) Optionally, the attribute @schemeName can be used to place the 'Name' of the code (see the column 'Name' in the above mentioned Code List). For the ESPD-EDM the preferred type code for the @schemID is VAT.
+|*REQUIREMENT* |For the identification of the economic operators the UBL-2.4 element cac:PartyIdentification/cbc:ID must be used. The following attributes of the cbc:ID element (CCT IdentifierType element) are used: (1) @schemeID SHOULD be used, with a code from the Code List link:{url-tree}/codelists/EOIDType.gc[EOIDType] (the code is validated when the attribute is present); (2) @schemeAgencyID is mandatory and must not be empty; it identifies the organisation responsible for the identification scheme, normally the authority that issued the identifier (see xref:code-lists.adoc#identifier-attributes-in-espd[Using the identifier attributes in the ESPD]); (3) Optionally, the attribute @schemeName can be used to place the 'Name' of the code (see the column 'Name' in the above mentioned Code List). For the ESPD-EDM the preferred type code for the @schemeID is VAT.
 |===
 
 _Table 31. Information requirement about the groups of economic operators_
@@ -627,7 +627,7 @@ _Table 38. Service provider, expected elements_
 |===
 
 [arabic]
-. The value expected for the EO identifier is of type Identifier. For the identifier of the EO it is also required to specify the type of identifier, and a closed list of possible types is proposed. EOs must use one of the available values, but the preferred one is the VAT number. Beware that the data structure does not keep the type of the identifier. This is because the this type code is placed in the attribute @schemeID of the cac:ResponseValue/cbc:ResponseID element (and the @schemeAgencyID attribute must be set to the default OP). See the information requirement about the identifiers of the economic operators at the beginning of the section. See also next sections about the responses, XSD schemas and XML example.
+. The value expected for the EO identifier is of type Identifier. For the identifier of the EO it is also required to specify the type of identifier, and a closed list of possible types is proposed. EOs must use one of the available values, but the preferred one is the VAT number. Beware that the data structure does not keep the type of the identifier. This is because the this type code is placed in the attribute @schemeID of the cac:ResponseValue/cbc:ResponseID element (the @schemeAgencyID attribute is mandatory, see xref:code-lists.adoc#identifier-attributes-in-espd[Using the identifier attributes in the ESPD]). See the information requirement about the identifiers of the economic operators at the beginning of the section. See also next sections about the responses, XSD schemas and XML example.
 
 The information required about the economic operators varies depending on several factors:
 
@@ -715,7 +715,7 @@ Notice that:
 
 [arabic]
 . The values expected for the name and activity are texts.
-. The value expected for the EO identifier is of type Identifier. For the identifier of the EO it is also required to specify the type of identifier, and a closed list of possible types is proposed (see Code List link:{url-tree}/codelists/EOIDType.gc[EOIDType]. EOs must use one of the available codes, but the preferred one is the VAT number. Beware that the data structure does not keep the type of the identifier. This is because this type code is placed in the attribute @schemeName of the cac:ResponseValue/cbc:ResponseID element (and the @schemeAgencyID attribute must be set to the default OP). See information requirements at the beginning of the section. See also next sections about the responses, XSD schemas and XML example.
+. The value expected for the EO identifier is of type Identifier. For the identifier of the EO it is also required to specify the type of identifier, and a closed list of possible types is proposed (see Code List link:{url-tree}/codelists/EOIDType.gc[EOIDType]. EOs must use one of the available codes, but the preferred one is the VAT number. Beware that the data structure does not keep the type of the identifier. This is because this type code is placed in the attribute @schemeID of the cac:ResponseValue/cbc:ResponseID element (the @schemeAgencyID attribute is mandatory, see xref:code-lists.adoc#identifier-attributes-in-espd[Using the identifier attributes in the ESPD]). See information requirements at the beginning of the section. See also next sections about the responses, XSD schemas and XML example.
 
 To view the criterion, consult the https://github.com/OP-TED/ESPD-EDM/tree/v5.0.0/criterion/espd-edm.json[espd-edm.json]. The information will be visible in the C59_OT "_Economic Operator together with others_".
 ////

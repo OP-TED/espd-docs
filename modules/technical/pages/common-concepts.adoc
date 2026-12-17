@@ -1,4 +1,4 @@
-﻿:doctitle: Common Concepts
+:doctitle: Common Concepts
 :doccode: espd-tech-prod-035
 :author: ESPD Team
 :docdate: July 2026
@@ -40,8 +40,8 @@ All ESPD documents use standardised identifier patterns:
 |`C01_exg-crim-part/QG1/Q1`
 
 |`cbc:ID` (lot)
-|eForms pattern
-|`LOT-0001`, `LOT-0002`, `GLO-0001` (groups of lots)
+|From the procurement documents; eForms pattern for eForms notices
+|`LOT-0001`, `LOT-0002`, `GLO-0001` (groups of lots), `LOT-0000` (no lots)
 |===
 
 Key rules for identifiers:

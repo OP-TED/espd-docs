@@ -19,9 +19,9 @@ A lot represents a distinct portion of a procurement procedure. For example, a b
 
 Each lot may have its own technical requirements and selection criteria, while exclusion grounds apply uniformly to all lots.
 
-Lot identifiers follow the eForms format: `LOT-0001`, `LOT-0002`, etc. Groups of lots use the prefix `GLO-` (e.g. `GLO-0001`).
+The ESPD does not define how lots are named. It uses the lot identifiers from the procurement documents of the procedure, such as the contract notice. In eForms notices these look like `LOT-0001`, `LOT-0002`, etc., and groups of lots use the prefix `GLO-` (e.g. `GLO-0001`). National procedures can use their own identifiers.
 
-A procedure may also have no lots at all, in which case it is treated as a single, whole procedure (`LOT-0000`).
+A procedure may also have no lots at all. It is then treated as a single, whole procedure with one lot, and eForms uses `LOT-0000` for it. An ESPD always contains at least one lot.
 
 === How lots affect the ESPD
 
